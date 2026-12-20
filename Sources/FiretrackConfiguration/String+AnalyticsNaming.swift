@@ -1,6 +1,8 @@
 import Foundation
 
-extension String {
+/// Identifier casing shared by every code generator (Swift and Kotlin).
+package extension String {
+    /// `recording_completed` → `recordingCompleted`. Names without `_` only lower their first letter.
     func lowerCamelCased() -> String {
         if !contains("_"), let first {
             return first.lowercased() + dropFirst()
@@ -10,6 +12,7 @@ extension String {
         return ([first] + parts.dropFirst().map { $0.upperCamelizedPart() }).joined()
     }
 
+    /// `recording_completed` → `RecordingCompleted`.
     func upperCamelCased() -> String {
         split(separator: "_").map { String($0).upperCamelizedPart() }.joined()
     }
