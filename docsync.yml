@@ -12,7 +12,7 @@ rules:
   doc: README.md
   message: "CLI command surface changed \u2014 update README (Commands / Quick start)
     if commands or flags changed."
-  checksum: 4dcd240648e2cc5942d0f07ad5f9ebf73e023534c39493a2e9cfc786bac042fd
+  checksum: 2bff9c56d0e53487e6387c8a39b61c6ad5e9460b083d82ec9362e20fbf95004e
 - name: readme-config
   sources:
   - Sources/FiretrackConfiguration/AnalyticsTrackingConfiguration.swift
@@ -36,7 +36,21 @@ rules:
   doc: README.md
   message: "Swift codegen output shape changed \u2014 update README (Quick start generated
     example)."
-  checksum: 22f2e729ad798ba5983845a6782d2840bd59907b88d41da71563e42b0fbc6007
+  checksum: 7eb1a993890e123a9926471f92e7817f564be3a69dfc7f275d569e4f082d4a6a
+- name: readme-kotlin-codegen
+  sources:
+  - Sources/FiretrackKotlinGenerator/KotlinAnalyticsGenerator.swift
+  - Sources/FiretrackKotlinGenerator/KotlinAnalyticsGeneratorOptions.swift
+  - Sources/FiretrackKotlinGenerator/KotlinAnalyticsGenerator+Value.swift
+  - Sources/FiretrackKotlinGenerator/KotlinAnalyticsGenerator+Enums.swift
+  - Sources/FiretrackKotlinGenerator/KotlinAnalyticsGenerator+Event.swift
+  - Sources/FiretrackKotlinGenerator/KotlinAnalyticsGenerator+Items.swift
+  - Sources/FiretrackKotlinGenerator/KotlinAnalyticsGenerator+Resolve.swift
+  - Sources/FiretrackKotlinGenerator/KotlinNaming.swift
+  doc: README.md
+  message: "Kotlin codegen output shape changed \u2014 update README (Android (Kotlin)
+    generated example and Swift/Kotlin mapping table)."
+  checksum: a7a9a4458e782f5d98448ec7d3de902edd117e5bac093124c7a6ff32099a4092
 - name: agents-architecture
   sources:
   - Package.swift
@@ -46,4 +60,4 @@ rules:
   doc: AGENTS.md
   message: "Module graph, logging setup, or entry point changed \u2014 update AGENTS.md
     (Architecture / Conventions)."
-  checksum: 13d0825cd23a99aeaad7b0b1adc2da4495aa82d86252b0b48946eab64c7a54e9
+  checksum: 561e9f22f38d74f02b179a696af2381b41be0099cd0ffe68f47d4a0ac38a592f

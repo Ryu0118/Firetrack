@@ -3,14 +3,14 @@
 Deterministic Firebase Analytics / GA4 Admin API toolkit. A single YAML file
 (`firetrack.yml`) is the source of truth: Firetrack validates it,
 syncs missing GA4 custom definitions / key events / BigQuery links, and generates
-type-safe Swift event code from it.
+type-safe Swift (iOS) or Kotlin (Android) event code from it.
 
 ## Architecture
 
-Six modules, strict one-directional dependencies. **Keep the boundaries strict.**
+Seven modules, strict one-directional dependencies. **Keep the boundaries strict.**
 
 ```
-firetrack (exe) → FiretrackCLI → FiretrackOperations → {Configuration, GA4, SwiftGenerator}
+firetrack (exe) → FiretrackCLI → FiretrackOperations → {Configuration, GA4, SwiftGenerator, KotlinGenerator}
 ```
 
 - `Sources/firetrack` — executable wrapper only. Bootstraps logging, then calls `FiretrackCommand.main()`.
@@ -18,7 +18,8 @@ firetrack (exe) → FiretrackCLI → FiretrackOperations → {Configuration, GA4
 - `FiretrackOperations` — runners, output formatting (`logger`), dependency wiring, filesystem writes, logging setup. The `doctor` slot-machine animation is delegated to the external [SlotKit](https://github.com/Ryu0118/SlotKit) package.
 - `FiretrackConfiguration` — Yams decoding, schema models, validation, naming conversion, GA4 desired-state extraction.
 - `FiretrackGA4` — GA4 Admin API client, auth token providers, remote state, diff, apply.
-- `FiretrackSwiftGenerator` — string-based generation of the Swift analytics contract, validated by parsing (SwiftParser) before write.
+- `FiretrackSwiftGenerator` — builds the Swift analytics contract with SwiftSyntax builders and renders it with `.formatted()`. There is no runtime parse check; tests parse the output with SwiftParser.
+- `FiretrackKotlinGenerator` — string-based generation of the Kotlin (Android) analytics contract. Identifiers are checked while rendering and `KotlinSourceValidator` checks the finished source before it is returned. Depends only on `FiretrackConfiguration`, never on `FiretrackSwiftGenerator`; shared naming and parameter merging live in `FiretrackConfiguration`.
 
 **Never** put Yams, URLSession, SwiftParser, GA4 endpoint strings, or diff logic in `FiretrackCLI`.
 
@@ -58,7 +59,9 @@ The toolchain is pinned via `nestfile.yaml` and resolved into `.nest/bin/` by
 - YAML is the source of truth.
 - Output must be deterministic (byte-stable for identical input).
 - GA4 sync **creates missing resources only** — never delete, archive, or rename remote GA4 resources.
-- Generated Swift must parse (SwiftParser) before it is written.
+- Generated Swift must be valid Swift (built with SwiftSyntax builders; tests parse it with SwiftParser).
+- Generated Kotlin must pass identifier checks and `KotlinSourceValidator` before it is written. Neither contract imports Firebase or a platform analytics SDK.
+- Swift-only usage must stay byte-identical: new generator options never change Swift output.
 - Auth resolves from `GOOGLE_OAUTH_ACCESS_TOKEN`, then `gcloud`; configured impersonation always exchanges that base credential through IAMCredentials.
 
 ## Hooks & Gates
