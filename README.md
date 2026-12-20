@@ -198,7 +198,8 @@ extension AnalyticsEvent {
 ```
 
 An event's `description` becomes the `///` doc comment on its generated case.
-Associated values are sorted by parameter name. `AnalyticsValue` is a closed enum
+Its associated values are the parameters sorted by name, followed by `items` when
+the event has them. `AnalyticsValue` is a closed enum
 (`.string` / `.int` / `.double` / `.bool`) with a `firebaseValue` bridge, and each
 `allowed` list becomes a `{Parameter}Value` string enum. The file imports only
 Foundation — no Firebase SDK — so it compiles on its own. A name that is a Swift

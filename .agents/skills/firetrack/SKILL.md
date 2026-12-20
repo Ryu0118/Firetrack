@@ -104,7 +104,8 @@ firetrack generate --config firetrack.yml \
 assembled with SwiftSyntax builders and is not re-parsed before it is written; names
 that are Swift keywords (a parameter named `in`) are backtick-escaped. `--access-level`
 takes `internal` (default), `package`, or `public`. Use the generated `AnalyticsEvent`
-enum — associated values are sorted by parameter name:
+enum — its associated values are the parameters sorted by name, followed by `items`
+when the event has them:
 
 ```swift
 let event = AnalyticsEvent.recordingCompleted(distanceM: 1200, source: .app)
