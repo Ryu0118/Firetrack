@@ -27,6 +27,11 @@ screens: { ... }           # optional — screen/view definitions
 events: { ... }            # event definitions (the core of the plan)
 ```
 
+The plan has no language-specific keys: the output language and its options are
+`generate` flags (`--language swift|kotlin`, `--kotlin-package`, `--access-level`).
+`platforms` is optional. When it is set, `generate --language kotlin` fails unless it
+lists `android`; Swift generation ignores it.
+
 ## destinations
 
 ```yaml
@@ -108,7 +113,8 @@ events:
 
 Event metadata fields (`description`, `fire_when`, `owner`, `retention_anchor`)
 are not enforced by `validate` — they document intent and feed reporting:
-`description` becomes a doc comment on the generated Swift case, and `doctor`
+`description` becomes a doc comment on the generated Swift case (a KDoc on the
+Kotlin class), and `doctor`
 surfaces missing `owner`/`fire_when` coverage and lists retention anchors.
 
 ## items (ECommerce)
@@ -136,7 +142,8 @@ events:
 ```
 
 `generate` emits a typed `{Event}Item` struct and an `items: [{Event}Item]`
-associated value on the case; items are bridged under the `"items"` key in
+associated value on the case (Kotlin: a `data class {Event}Item` and an
+`items: List<{Event}Item>` property); items are bridged under the `"items"` key in
 `firebaseParameters`. Item fields take **no** `ga4_custom_dimension`/
 `ga4_custom_metric` flags — item-scoped GA4 custom definitions are not synced
 yet (item values still reach BigQuery). The 200-items-per-event and

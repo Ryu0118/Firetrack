@@ -1,14 +1,14 @@
 ---
 name: firetrack
-description: The single skill for everything Firetrack. Use when (a) installing or adopting the Firetrack CLI in a project — set up a firetrack.yml tracking plan as the source of truth for Firebase Analytics / GA4, install the firetrack binary (install script, mise, or nest), generate type-safe Swift analytics code, or wire validate/generate into CI; (b) designing, validating, syncing, or analyzing a Firebase Analytics / GA4 tracking plan; or (c) editing the Firetrack Swift package itself — its CLI, GA4 sync logic, YAML validation, Swift code generator, tests, or docs. Triggers include "install firetrack", "set up firetrack", "add analytics tracking plan", "adopt firetrack", "design a GA4 tracking plan", "sync GA4 custom dimensions", and "work on the Firetrack package".
+description: The single skill for everything Firetrack. Use when (a) installing or adopting the Firetrack CLI in a project — set up a firetrack.yml tracking plan as the source of truth for Firebase Analytics / GA4, install the firetrack binary (install script, mise, or nest), generate type-safe Swift (iOS) or Kotlin (Android) analytics code, or wire validate/generate into CI; (b) designing, validating, syncing, or analyzing a Firebase Analytics / GA4 tracking plan; or (c) editing the Firetrack Swift package itself — its CLI, GA4 sync logic, YAML validation, Swift and Kotlin code generators, tests, or docs. Triggers include "install firetrack", "set up firetrack", "add analytics tracking plan", "adopt firetrack", "design a GA4 tracking plan", "sync GA4 custom dimensions", and "work on the Firetrack package".
 ---
 
 # Firetrack
 
 Firetrack turns one YAML file (`firetrack.yml`) into the source of truth for
 Firebase Analytics / GA4: it **validates** the contract, **syncs** missing GA4 custom
-dimensions/metrics/key-events/BigQuery links, and **generates** type-safe Swift event
-code. The config file `firetrack.yml` is the default `--config` path; the CLI binary
+dimensions/metrics/key-events/BigQuery links, and **generates** type-safe event code —
+Swift for iOS by default, Kotlin for Android with `--language kotlin`. The config file `firetrack.yml` is the default `--config` path; the CLI binary
 is `firetrack`.
 
 This skill covers three jobs. Jump to the section that matches the task:
@@ -39,7 +39,7 @@ force a reinstall with `FORCE=1`. The installer verifies the release archive che
 
 **mise** (`jdx/mise`):
 ```bash
-mise use -g ubi:Ryu0118/Firetrack[exe=firetrack]
+mise use -g github:Ryu0118/Firetrack[exe=firetrack]
 ```
 
 **nest** (`mtj0928/nest`) — add to the project `nestfile.yaml` and bootstrap:
@@ -100,12 +100,38 @@ firetrack generate --config firetrack.yml \
   --access-level internal --overwrite
 ```
 
-`generate` is deterministic (byte-stable for identical YAML) and the output is parsed
-by SwiftParser before being written. Use the generated `AnalyticsEvent` enum:
+`generate` is deterministic (byte-stable for identical YAML). The Swift contract is
+assembled with SwiftSyntax builders and is not re-parsed before it is written; names
+that are Swift keywords (a parameter named `in`) are backtick-escaped. `--access-level`
+takes `internal` (default), `package`, or `public`. Use the generated `AnalyticsEvent`
+enum — associated values are sorted by parameter name:
 
 ```swift
-let event = AnalyticsEvent.recordingCompleted(source: .app, distanceM: 1200)
+let event = AnalyticsEvent.recordingCompleted(distanceM: 1200, source: .app)
+Analytics.logEvent(event.name, parameters: event.firebaseParameters)
 ```
+
+For Android, generate a Kotlin contract from the same plan:
+
+```bash
+firetrack generate --config firetrack.yml --language kotlin \
+  --kotlin-package com.example.analytics \
+  --output app/src/main/java/com/example/analytics/GeneratedAnalytics.kt --overwrite
+```
+
+- `--kotlin-package` is required with `--language kotlin` and rejected for Swift.
+- Kotlin `--access-level` is `internal` (default) or `public`; Kotlin has no `package`.
+- If the plan sets `platforms`, Kotlin generation fails unless it lists `android`.
+  Swift generation ignores `platforms`.
+- The output is a `sealed interface AnalyticsEvent` with one `data class` per event
+  (`data object` without parameters), `enum class` value and screen types, and a
+  `firebaseParameters` map of `String` / `Long` / `Double` values. It imports neither
+  Firebase nor the Android SDK.
+- Before returning the source, the Kotlin generator runs a structural check (balanced
+  brackets, closed string literals and comments). Kotlin keywords used as parameter
+  names are backtick-escaped. Plans that would compile into ambiguous Kotlin are
+  refused: a property clashing with `name` / `parameters` / `items`, or an event class
+  shadowing a Kotlin or generated type.
 
 ### 4. (Optional) Sync GA4
 
@@ -140,7 +166,9 @@ Validate the plan and assert generated code is up to date on every PR:
     git diff --exit-code Sources/Analytics/GeneratedAnalytics.swift
 ```
 
-The second step fails the build if a committed plan change wasn't regenerated.
+The second step fails the build if a committed plan change wasn't regenerated. For an
+Android app, add the same `generate` + `git diff --exit-code` pair with
+`--language kotlin --kotlin-package <package>` and the `.kt` output path.
 Keep GA4 `sync` out of CI unless service-account auth is configured as a secret (it
 applies by default — use `--dry-run` if you only want a CI preview).
 
@@ -197,7 +225,8 @@ the only place a structured (array-of-object) parameter is allowed — Firebase
 rejects arbitrary nested/array parameters everywhere else. Item fields are flat
 scalars (no `enum`); reserved fields (`item_id`, `price`, `quantity`, …) are
 type-checked and up to 27 custom item params are allowed. `generate` produces a
-typed `{Event}Item` struct and bridges the array under `"items"`. Item-scoped GA4
+typed `{Event}Item` struct (a `data class` in Kotlin) and bridges the array under
+`"items"`. Item-scoped GA4
 custom definitions are not synced (item values reach BigQuery regardless). See
 [references/yaml-schema.md](references/yaml-schema.md) for the full shape.
 
@@ -224,7 +253,8 @@ When editing the Firetrack Swift package, keep the module boundaries strict.
 - `FiretrackOperations`: runners, output formatting, dependency wiring, and filesystem writes.
 - `FiretrackConfiguration`: Yams decoding, schema models, validation, naming conversion, and GA4 desired-state extraction.
 - `FiretrackGA4`: GA4 Admin API client, auth token providers, remote state, diff, and apply.
-- `FiretrackSwiftGenerator`: string-based generated Swift analytics contract, validated by parsing (SwiftParser) before write.
+- `FiretrackSwiftGenerator`: the Swift analytics contract, assembled with SwiftSyntax builders and rendered with `.formatted()`. SwiftParser is used only for `isValidSwiftIdentifier` (keyword escaping); the finished output is not re-parsed before write. Tests parse it with SwiftParser and compile it with `swiftc`.
+- `FiretrackKotlinGenerator`: the Kotlin analytics contract, rendered from strings and checked by `KotlinSourceValidator` (balanced brackets, closed literals and comments) before it is returned. Tests compile it with `kotlinc` when it is on `PATH`.
 
 Never put Yams, URLSession, SwiftParser, GA4 endpoint strings, or diff logic in `FiretrackCLI`.
 
@@ -244,4 +274,5 @@ Never put Yams, URLSession, SwiftParser, GA4 endpoint strings, or diff logic in 
 - YAML is the source of truth.
 - Output must be deterministic (byte-stable for identical input).
 - GA4 sync creates missing resources only — never delete, archive, or rename remote GA4 resources.
-- Generated Swift must parse (SwiftParser) before being written.
+- Generated Swift must be valid by construction: build it with SwiftSyntax builders, escape keywords with `SwiftNaming.identifier`, and cover new output shapes with tests that parse it (SwiftParser) and compile it (`swiftc`).
+- Generated Kotlin must pass `KotlinSourceValidator`, and its output shapes must be covered by the `kotlinc` compile test.
