@@ -12,7 +12,8 @@ extension SwiftAnalyticsGenerator {
             "\(raw: context.accessLevel.extensionModifierPrefix)enum AnalyticsScreen: String, CaseIterable, Sendable",
         ) {
             for screenName in screenNames {
-                try EnumCaseDeclSyntax("case \(raw: screenName.lowerCamelCased()) = \(literal: screenName)")
+                let caseName = SwiftNaming.identifier(screenName.lowerCamelCased())
+                try EnumCaseDeclSyntax("case \(raw: caseName) = \(literal: screenName)")
             }
         }
     }
@@ -37,7 +38,8 @@ extension SwiftAnalyticsGenerator {
             "\(raw: context.accessLevel.extensionModifierPrefix)enum \(raw: typeName): String, CaseIterable, Sendable",
         ) {
             for value in allowed.sorted() {
-                try EnumCaseDeclSyntax("case \(raw: value.lowerCamelCased()) = \(literal: value)")
+                let caseName = SwiftNaming.identifier(value.lowerCamelCased())
+                try EnumCaseDeclSyntax("case \(raw: caseName) = \(literal: value)")
             }
         }
     }

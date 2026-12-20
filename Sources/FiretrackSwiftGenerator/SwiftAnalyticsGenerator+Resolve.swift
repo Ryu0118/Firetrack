@@ -3,7 +3,7 @@ import Foundation
 import SwiftSyntax
 import SwiftSyntaxBuilder
 
-/// An event with its rendering inputs resolved once: the YAML name, the Swift case identifier,
+/// An event with its rendering inputs resolved once: the YAML name, the (escaped) Swift case identifier,
 /// the documentation, and the merged effective parameters in deterministic order.
 struct ResolvedEvent {
     var yamlName: String
@@ -28,7 +28,7 @@ extension SwiftAnalyticsGenerator {
             .map { eventName, event in
                 ResolvedEvent(
                     yamlName: eventName,
-                    caseName: eventName.lowerCamelCased(),
+                    caseName: SwiftNaming.identifier(eventName.lowerCamelCased()),
                     documentation: event.description,
                     parameters: context.configuration.effectiveParameters(for: event),
                     itemStructName: event.items == nil ? nil : "\(eventName.upperCamelCased())Item",
@@ -44,7 +44,7 @@ extension SwiftAnalyticsGenerator {
             // A `case .name:` pattern ignores any associated values (including items).
             return SwitchCaseSyntax("case .\(raw: event.caseName):\nreturn [:]")
         }
-        var bindingParts = event.parameters.map { $0.key.lowerCamelCased() }
+        var bindingParts = event.parameters.map { SwiftNaming.identifier($0.key.lowerCamelCased()) }
         if event.hasItems {
             bindingParts.append("_")
         }
@@ -62,7 +62,7 @@ extension SwiftAnalyticsGenerator {
     func associatedValues(for parameters: [(key: String, value: AnalyticsParameterConfiguration)]) -> String {
         parameters.map { name, parameter in
             let type = swiftType(for: parameter, parameterName: name)
-            return "\(name.lowerCamelCased()): \(type)\(parameter.required == true ? "" : "?")"
+            return "\(SwiftNaming.identifier(name.lowerCamelCased())): \(type)\(parameter.required == true ? "" : "?")"
         }.joined(separator: ", ")
     }
 
@@ -91,7 +91,7 @@ extension SwiftAnalyticsGenerator {
     }
 
     private static func parameterAssignment(_ entry: (key: String, value: AnalyticsParameterConfiguration)) -> String {
-        let localName = entry.key.lowerCamelCased()
+        let localName = SwiftNaming.identifier(entry.key.lowerCamelCased())
         let expression = analyticsValueExpression(localName: localName, parameter: entry.value)
         guard entry.value.required == true else {
             return """

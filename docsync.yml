@@ -33,10 +33,11 @@ rules:
   - Sources/FiretrackSwiftGenerator/SwiftAnalyticsGenerator+Items.swift
   - Sources/FiretrackSwiftGenerator/SwiftAnalyticsGenerator+Resolve.swift
   - Sources/FiretrackSwiftGenerator/SwiftSyntaxRendering.swift
+  - Sources/FiretrackSwiftGenerator/SwiftNaming.swift
   doc: README.md
   message: "Swift codegen output shape changed \u2014 update README (Quick start generated
     example)."
-  checksum: 7eb1a993890e123a9926471f92e7817f564be3a69dfc7f275d569e4f082d4a6a
+  checksum: ea7c042bf93b82eebab397e7283ab0bfa2b92ee2b5cc590e3638a8eb4dd52f2a
 - name: readme-kotlin-codegen
   sources:
   - Sources/FiretrackKotlinGenerator/KotlinAnalyticsGenerator.swift
