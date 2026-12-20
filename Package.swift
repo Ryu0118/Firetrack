@@ -91,6 +91,7 @@ let package = Package(
             ],
             resources: [
                 .process("Resources/golden_contract.txt"),
+                .process("Resources/golden_contract_keywords.txt"),
             ],
         ),
         .testTarget(

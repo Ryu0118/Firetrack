@@ -60,4 +60,4 @@ rules:
   doc: AGENTS.md
   message: "Module graph, logging setup, or entry point changed \u2014 update AGENTS.md
     (Architecture / Conventions)."
-  checksum: 561e9f22f38d74f02b179a696af2381b41be0099cd0ffe68f47d4a0ac38a592f
+  checksum: c0b3263bf82aa29428e2e9a6449c9412e72844a0b8d8d0d749fa3d7e9ad5478f
