@@ -37,6 +37,7 @@ let package = Package(
                 "FiretrackConfiguration",
                 "FiretrackGA4",
                 "FiretrackSwiftGenerator",
+                "FiretrackKotlinGenerator",
                 .product(name: "Logging", package: "swift-log"),
                 .product(name: "SlotKit", package: "SlotKit"),
             ],
@@ -62,6 +63,12 @@ let package = Package(
                 .product(name: "SwiftParser", package: "swift-syntax"),
             ],
         ),
+        .target(
+            name: "FiretrackKotlinGenerator",
+            dependencies: [
+                "FiretrackConfiguration",
+            ],
+        ),
         .testTarget(
             name: "FiretrackConfigurationTests",
             dependencies: [
@@ -84,6 +91,16 @@ let package = Package(
             ],
             resources: [
                 .process("Resources/golden_contract.txt"),
+            ],
+        ),
+        .testTarget(
+            name: "FiretrackKotlinGeneratorTests",
+            dependencies: [
+                "FiretrackKotlinGenerator",
+                "FiretrackConfiguration",
+            ],
+            resources: [
+                .process("Resources/golden_contract_kotlin.txt"),
             ],
         ),
         .testTarget(
