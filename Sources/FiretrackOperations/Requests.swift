@@ -76,23 +76,29 @@ package struct PullRequest: Equatable {
     }
 }
 
-/// Request for generating a Swift analytics contract.
+/// Request for generating an analytics contract (Swift by default, or Kotlin for Android).
 package struct GenerateRequest: Equatable {
     var planPath: String
     var outputPath: String
     var accessLevel: String
+    var language: String
+    var kotlinPackage: String?
     var overwrite: Bool
 
-    /// Creates a Swift generation request.
+    /// Creates a generation request.
     package init(
         planPath: String = "firetrack.yml",
         outputPath: String,
         accessLevel: String = "internal",
+        language: String = "swift",
+        kotlinPackage: String? = nil,
         overwrite: Bool = false,
     ) {
         self.planPath = planPath
         self.outputPath = outputPath
         self.accessLevel = accessLevel
+        self.language = language
+        self.kotlinPackage = kotlinPackage
         self.overwrite = overwrite
     }
 }

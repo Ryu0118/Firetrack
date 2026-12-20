@@ -30,7 +30,7 @@ extension SwiftAnalyticsGenerator {
                     yamlName: eventName,
                     caseName: eventName.lowerCamelCased(),
                     documentation: event.description,
-                    parameters: effectiveParameters(for: event, configuration: context.configuration),
+                    parameters: context.configuration.effectiveParameters(for: event),
                     itemStructName: event.items == nil ? nil : "\(eventName.upperCamelCased())Item",
                     items: (event.items ?? [:]).sorted { $0.key < $1.key },
                 )
@@ -101,17 +101,6 @@ extension SwiftAnalyticsGenerator {
             """
         }
         return "parameters[\"\(entry.key)\"] = \(expression)"
-    }
-
-    private func effectiveParameters(
-        for event: AnalyticsEventConfiguration,
-        configuration: AnalyticsTrackingConfiguration,
-    ) -> [(key: String, value: AnalyticsParameterConfiguration)] {
-        event.parameters
-            .map { name, parameter in
-                (name, configuration.globalParameters[name]?.merging(parameter) ?? parameter)
-            }
-            .sorted { $0.key < $1.key }
     }
 
     private func swiftType(for parameter: AnalyticsParameterConfiguration, parameterName: String) -> String {
