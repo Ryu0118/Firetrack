@@ -18,7 +18,7 @@ firetrack (exe) → FiretrackCLI → FiretrackOperations → {Configuration, GA4
 - `FiretrackOperations` — runners, output formatting (`logger`), dependency wiring, filesystem writes, logging setup. The `doctor` slot-machine animation is delegated to the external [SlotKit](https://github.com/Ryu0118/SlotKit) package.
 - `FiretrackConfiguration` — Yams decoding, schema models, validation, naming conversion, GA4 desired-state extraction.
 - `FiretrackGA4` — GA4 Admin API client, auth token providers, remote state, diff, apply.
-- `FiretrackSwiftGenerator` — builds the Swift analytics contract with SwiftSyntax builders and renders it with `.formatted()`. There is no runtime parse check; tests parse the output with SwiftParser.
+- `FiretrackSwiftGenerator` — builds the Swift analytics contract with SwiftSyntax builders and renders it with `.formatted()`. SwiftParser is used only for `isValidSwiftIdentifier` (Swift keywords are backtick-escaped); there is no runtime parse check of the output. Tests parse it with SwiftParser and compile it with `swiftc`.
 - `FiretrackKotlinGenerator` — string-based generation of the Kotlin (Android) analytics contract. Identifiers are checked while rendering and `KotlinSourceValidator` checks the finished source before it is returned. Depends only on `FiretrackConfiguration`, never on `FiretrackSwiftGenerator`; shared naming and parameter merging live in `FiretrackConfiguration`.
 
 **Never** put Yams, URLSession, SwiftParser, GA4 endpoint strings, or diff logic in `FiretrackCLI`.
