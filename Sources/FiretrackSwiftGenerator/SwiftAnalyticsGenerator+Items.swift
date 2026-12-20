@@ -18,7 +18,7 @@ extension SwiftAnalyticsGenerator {
             for (name, field) in event.items {
                 let optional = field.required == true ? "" : "?"
                 try VariableDeclSyntax(
-                    "\(raw: access)var \(raw: name.lowerCamelCased()): \(raw: Self.baseSwiftType(field.type))\(raw: optional)",
+                    "\(raw: access)var \(raw: SwiftNaming.identifier(name.lowerCamelCased())): \(raw: Self.baseSwiftType(field.type))\(raw: optional)",
                 )
             }
             try VariableDeclSyntax(
@@ -46,12 +46,16 @@ extension SwiftAnalyticsGenerator {
     }
 
     private static func itemFieldAssignment(name: String, required: Bool) -> CodeBlockItemSyntax {
-        let localName = name.lowerCamelCased()
+        let propertyName = name.lowerCamelCased()
+        let localName = SwiftNaming.identifier(propertyName)
+        let property = SwiftNaming.propertyReference(propertyName)
+        // The `if let x {` shorthand only works when the binding and the property share a spelling.
+        let binding = property == localName ? localName : "\(localName) = \(property)"
         let statement = if required {
-            "dictionary[\"\(name)\"] = \(localName)"
+            "dictionary[\"\(name)\"] = \(property)"
         } else {
             """
-            if let \(localName) {
+            if let \(binding) {
             dictionary["\(name)"] = \(localName)
             }
             """
